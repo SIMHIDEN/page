@@ -1,46 +1,14 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { allWords, type WordCategoryKey, type WordEntry } from './words'
-import logo from './assets/logo.png'
-import cardBack from './assets/cards/back.png'
-import artImpostor from './assets/art/impostor.png'
-import artFood from './assets/art/food.png'
-import artPlaces from './assets/art/places.png'
-import artCulture from './assets/art/culture.png'
-import artNature from './assets/art/nature.png'
-import artDaily from './assets/art/daily.png'
-import artThings from './assets/art/things.png'
-import artPeople from './assets/art/people.png'
-import artSlang from './assets/art/slang.png'
+import { useEffect, useRef, useState } from 'react'
+import Card from './Card'
+import { mask } from './cardArt'
+import { allWords, type WordEntry } from './words'
 
 type GamePhase = 'setup' | 'reveal' | 'done'
 type Theme = 'original' | 'brat'
 const HOLD_TO_REVEAL_MS = 550
 
-const CARD_STYLE: Record<WordCategoryKey | 'impostor', { art: string; fill: string; edge: string }> = {
-  impostor: { art: artImpostor, fill: '#e73f55', edge: '#edaf0b' },
-  food: { art: artFood, fill: '#edaf0b', edge: '#f7f1f3' },
-  places: { art: artPlaces, fill: '#21d5b1', edge: '#edaf0b' },
-  culture: { art: artCulture, fill: '#b47bff', edge: '#edaf0b' },
-  nature: { art: artNature, fill: '#7dd327', edge: '#f7f1f3' },
-  daily: { art: artDaily, fill: '#ff9440', edge: '#21d5b1' },
-  things: { art: artThings, fill: '#6fb7ff', edge: '#edaf0b' },
-  people: { art: artPeople, fill: '#ff8fc7', edge: '#21d5b1' },
-  slang: { art: artSlang, fill: '#e6f04a', edge: '#e73f55' },
-}
-
 function pickRandomWord(words: WordEntry[]): WordEntry {
   return words[Math.floor(Math.random() * words.length)]
-}
-
-const measureContext = document.createElement('canvas').getContext('2d')
-
-/** Word size as a share of card width: the longest part spans the card, up to a cap. */
-function wordScale(text: string): number {
-  if (!measureContext) return 0.14
-  measureContext.font = "100px 'Jersey LT', monospace"
-  const parts = text.split(' ')
-  const widest = Math.max(1, ...parts.map((part) => measureContext.measureText(part).width / 100))
-  return Math.min(parts.length > 2 ? 0.26 : 0.36, 0.86 / widest)
 }
 
 /** Lithuanian plural: 1 žodis, 2 žodžiai, 10 žodžių, 21 žodis */
@@ -63,19 +31,19 @@ function pickRandomImpostorIndices(playerCount: number, impostorCount: number): 
   return shuffleIndices(playerCount).slice(0, impostorCount)
 }
 
-type FaceProps = { kind: keyof typeof CARD_STYLE; text: string; hint?: string }
-
-function Face({ kind, text, hint }: FaceProps) {
-  const { art, fill, edge } = CARD_STYLE[kind]
-  const style = { '--fill': fill, '--edge': edge, '--word-scale': wordScale(text) } as CSSProperties
+function Icon({ d }: { d: string }) {
   return (
-    <span className={`face face-${kind}`} style={style}>
-      <span className="face-inner">
-        <span className="face-art" style={{ backgroundImage: `url("${art}")` }} />
-        <span className="word">{text}</span>
-        {hint && <span className="hint">Užuomina: {hint}</span>}
-      </span>
-    </span>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d={d} />
+    </svg>
+  )
+}
+
+function Mask() {
+  return (
+    <svg viewBox="-136 -184 272 356" fill="currentColor" aria-hidden="true">
+      {mask}
+    </svg>
   )
 }
 
@@ -98,6 +66,8 @@ function App() {
   const [keepSameStarter, setKeepSameStarter] = useState(false)
   const [prevImpostorIndices, setPrevImpostorIndices] = useState<number[]>([])
   const [prevDiscussionStarter, setPrevDiscussionStarter] = useState('')
+  const rulesRef = useRef<HTMLDialogElement>(null)
+  const nameInputRef = useRef<HTMLInputElement>(null)
   const holdTimerRef = useRef<number | null>(null)
 
   const canStart = players.length >= 3 && impostorCount >= 1 && impostorCount < players.length
@@ -118,11 +88,6 @@ function App() {
   }, [])
 
   useEffect(() => {
-    // Preload the cards so the first reveal doesn't flash empty
-    for (const src of [cardBack, ...Object.values(CARD_STYLE).map((style) => style.art)]) new Image().src = src
-  }, [])
-
-  useEffect(() => {
     window.scrollTo(0, 0)
   }, [phase])
 
@@ -135,6 +100,7 @@ function App() {
     if (!name) return
     setPlayers((prev) => [...prev, name])
     setPlayerInput('')
+    nameInputRef.current?.focus()
   }
 
   const removePlayer = (indexToRemove: number) => {
@@ -223,59 +189,55 @@ function App() {
   if (phase === 'setup') {
     return (
       <main className="screen">
-        <header className="hero">
-          <img className="logo" src={logo} alt="Apsimetėlis" width={1000} height={232} />
-          {players.length === 0 && <div className="fan" aria-hidden="true">
-            {(['food', 'places', 'impostor', 'nature', 'slang'] as const).map((key) => (
-              <Face key={key} kind={key} text={key === 'impostor' ? '?' : ''} />
-            ))}
-          </div>}
+        <div className="topbar">
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label={theme === 'original' ? 'Įjungti Brat temą' : 'Įjungti rožinę temą'}
+            onClick={() => setTheme((prev) => (prev === 'original' ? 'brat' : 'original'))}
+          >
+            <Icon d="M12 3a9 9 0 1 0 0 18c1.7 0 2-1.200 1.500-2.300-.7-1.600.3-2.700 1.900-2.700H18a3 3 0 0 0 3-3C21 7 17 3 12 3ZM7.500 11h.01M10 7.200h.01M15 7.500h.01" />
+          </button>
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label="Kaip žaisti"
+            onClick={() => rulesRef.current?.showModal()}
+          >
+            <Icon d="M9 9a3 3 0 1 1 4.500 2.600c-1 .6-1.500 1.200-1.500 2.400M12 17.800h.01" />
+          </button>
+        </div>
+
+        <header className={`hero ${players.length > 0 ? 'hero-small' : ''}`}>
+          <Mask />
+          <h1 className="wordmark">Apsimetėlis</h1>
         </header>
 
-        <section>
-          <label htmlFor="playerName" className="label">
-            Kas žaidžia?
-          </label>
-          <div className="add-row">
-            <input
-              id="playerName"
-              type="text"
-              autoComplete="off"
-              placeholder="Vardas"
-              value={playerInput}
-              onChange={(event) => setPlayerInput(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter') addPlayer()
-              }}
-              className="name-input"
-            />
-            <button type="button" onClick={addPlayer} className="add-btn" aria-label="Pridėti žaidėją">
-              +
-            </button>
-          </div>
-          {players.length > 0 && (
-            <ul className="players">
-              {players.map((player, index) => (
-                <li key={`${player}-${index}`}>
-                  <button
-                    type="button"
-                    onClick={() => removePlayer(index)}
-                    className="chip"
-                    aria-label={`Šalinti: ${player}`}
-                  >
-                    <span>{player}</span>
-                    <b aria-hidden="true">×</b>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+        {players.length > 0 && (
+          <ul className="players">
+            {players.map((player, index) => (
+              <li key={`${player}-${index}`}>
+                <button
+                  type="button"
+                  onClick={() => removePlayer(index)}
+                  className="chip"
+                  aria-label={`Šalinti: ${player}`}
+                >
+                  {player}
+                  <Icon d="M5 5l14 14M19 5L5 19" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
 
         <section className="options">
           <div className="row">
-            <span>Apsimetėliai</span>
+            <span>Apsimetėlių kiekis</span>
             <div className="stepper">
+              <span className="number" aria-live="polite">
+                {impostorCount}
+              </span>
               <button
                 type="button"
                 aria-label="Mažiau apsimetėlių"
@@ -283,11 +245,8 @@ function App() {
                 disabled={impostorCount <= 1}
                 onClick={() => setImpostorCount((prev) => prev - 1)}
               >
-                -
+                <Icon d="M5 12h14" />
               </button>
-              <span className="number" aria-live="polite">
-                {impostorCount}
-              </span>
               <button
                 type="button"
                 aria-label="Daugiau apsimetėlių"
@@ -295,7 +254,7 @@ function App() {
                 disabled={impostorCount >= maxImpostors}
                 onClick={() => setImpostorCount((prev) => prev + 1)}
               >
-                +
+                <Icon d="M12 5v14M5 12h14" />
               </button>
             </div>
           </div>
@@ -304,43 +263,65 @@ function App() {
             <input type="checkbox" checked={hideHints} onChange={(e) => setHideHints(e.target.checked)} />
           </label>
           {prevImpostorIndices.length > 0 && (
-            <>
-              <label className="row">
-                <span>Tas pats apsimetėlis</span>
-                <input
-                  type="checkbox"
-                  checked={keepSameImpostor}
-                  onChange={(e) => setKeepSameImpostor(e.target.checked)}
-                />
-              </label>
-              {prevDiscussionStarter && (
-                <label className="row">
-                  <span>Vėl pradeda {prevDiscussionStarter}</span>
-                  <input
-                    type="checkbox"
-                    checked={keepSameStarter}
-                    onChange={(e) => setKeepSameStarter(e.target.checked)}
-                  />
-                </label>
-              )}
-            </>
+            <label className="row">
+              <span>Tas pats apsimetėlis</span>
+              <input
+                type="checkbox"
+                checked={keepSameImpostor}
+                onChange={(e) => setKeepSameImpostor(e.target.checked)}
+              />
+            </label>
           )}
-          <button
-            type="button"
-            className="row"
-            onClick={() => setTheme((prev) => (prev === 'original' ? 'brat' : 'original'))}
-          >
-            <span>Tema</span>
-            <span className="value">{theme === 'original' ? 'Kortos' : 'Brat'}</span>
-          </button>
+          {prevDiscussionStarter && (
+            <label className="row">
+              <span>Vėl pradeda {prevDiscussionStarter}</span>
+              <input
+                type="checkbox"
+                checked={keepSameStarter}
+                onChange={(e) => setKeepSameStarter(e.target.checked)}
+              />
+            </label>
+          )}
         </section>
 
-        <footer className="bottom">
-          <button type="button" disabled={!canStart} onClick={startGame} className="btn">
-            {canStart ? 'Dalinti kortas' : 'Reikia bent 3 žaidėjų'}
+        <div className="add-row">
+          <input
+            ref={nameInputRef}
+            id="playerName"
+            type="text"
+            autoComplete="off"
+            enterKeyHint="done"
+            aria-label="Žaidėjo vardas"
+            placeholder="Žaidėjo vardas"
+            value={playerInput}
+            onChange={(event) => setPlayerInput(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') addPlayer()
+            }}
+            className="name-input"
+          />
+          <button type="button" onClick={addPlayer} className="add-btn" aria-label="Pridėti žaidėją">
+            <Icon d="M12 5v14M5 12h14" />
           </button>
-          <p className="note">Kaladėje {wordCountLabel(allWords.length)}</p>
-        </footer>
+        </div>
+
+        <button type="button" disabled={!canStart} onClick={startGame} className="btn start">
+          {canStart ? 'Dalinti kortas' : 'Reikia bent 3 žaidėjų'}
+        </button>
+
+        <dialog ref={rulesRef} className="rules" aria-labelledby="rulesTitle">
+          <h2 id="rulesTitle">Kaip žaisti</h2>
+          <ol>
+            <li>Perduokite telefoną ratu. Kiekvienas laiko kortą nuspaudęs ir slapta pamato žodį.</li>
+            <li>Apsimetėlis žodžio nemato. Jis turi apsimesti, kad žino.</li>
+            <li>Paeiliui sakykite po vieną užuominą apie žodį.</li>
+            <li>Balsuokite, kas apsimeta. Pagautas apsimetėlis dar gali spėti žodį.</li>
+          </ol>
+          <p style={{ marginBottom: 20 }}>Kaladėje {wordCountLabel(allWords.length)}.</p>
+          <button type="button" className="btn" onClick={() => rulesRef.current?.close()}>
+            Aišku
+          </button>
+        </dialog>
       </main>
     )
   }
@@ -349,20 +330,14 @@ function App() {
     return (
       <main className="screen">
         <div className="stage">
+          <Mask />
           <p className="kicker">Pirmas kalba</p>
           <h1 className="starter">{discussionStarter}</h1>
-          <div className="fan fan-back" aria-hidden="true">
-            {players.slice(0, 5).map((player, index) => (
-              <span key={`${player}-${index}`} className="mini-back" style={{ backgroundImage: `url("${cardBack}")` }} />
-            ))}
-          </div>
-          <p className="note">Sakykite užuominas ir išsiaiškinkite, kas apsimeta.</p>
+          <p className="advice">Sakykite užuominas ir išsiaiškinkite, kas apsimeta.</p>
         </div>
-        <footer className="bottom">
-          <button type="button" onClick={resetGame} className="btn">
-            Naujas raundas
-          </button>
-        </footer>
+        <button type="button" onClick={resetGame} className="btn">
+          Naujas raundas
+        </button>
       </main>
     )
   }
@@ -372,10 +347,10 @@ function App() {
   const cardsLeft = players.length - revealStep - 1
 
   return (
-    <main className="screen screen-reveal">
+    <main className="screen night">
       <header className="topbar">
         <button type="button" className="icon-btn" onClick={resetGame} aria-label="Baigti raundą ir grįžti">
-          ←
+          <Icon d="M20 12H4M11 5l-7 7 7 7" />
         </button>
         <p className="count">
           {revealStep + 1} / {players.length}
@@ -385,8 +360,8 @@ function App() {
       <h1 className="player-name">{currentPlayer}</h1>
 
       <div className="pile">
-        {cardsLeft > 1 && <span className="under under-2" style={{ backgroundImage: `url("${cardBack}")` }} />}
-        {cardsLeft > 0 && <span className="under under-1" style={{ backgroundImage: `url("${cardBack}")` }} />}
+        {cardsLeft > 1 && <Card kind="back" className="under-2" />}
+        {cardsLeft > 0 && <Card kind="back" className="under-1" />}
         <button
           key={revealStep}
           type="button"
@@ -417,33 +392,31 @@ function App() {
           }}
         >
           {isRevealVisible ? (
-            <Face
+            <Card
               kind={cardKind}
               text={cardWord}
               hint={isImpostor && !hideHints ? selectedWord?.hint : undefined}
             />
           ) : (
-            <span className="back" style={{ backgroundImage: `url("${cardBack}")` }} />
+            <Card kind="back" />
           )}
         </button>
       </div>
 
-      <footer className="bottom">
-        <p className="note">
-          {isRevealVisible
-            ? isImpostor
-              ? 'Tu nežinai žodžio. Apsimesk!'
-              : 'Neišduok žodžio.'
-            : isHoldingReveal
-              ? 'Verčiama...'
-              : hasRevealedCurrentPlayer
-                ? 'Perduok telefoną kitam'
-                : 'Laikyk kortą nuspaudęs'}
-        </p>
-        <button type="button" onClick={nextPlayer} disabled={!hasRevealedCurrentPlayer} className="btn">
-          {revealStep === players.length - 1 ? 'Pradėti diskusiją' : 'Kitas žaidėjas'}
-        </button>
-      </footer>
+      <p className="note">
+        {isRevealVisible
+          ? isImpostor
+            ? 'Tu nežinai žodžio. Apsimesk!'
+            : 'Neišduok žodžio.'
+          : isHoldingReveal
+            ? 'Verčiama...'
+            : hasRevealedCurrentPlayer
+              ? 'Perduok telefoną kitam'
+              : 'Laikyk kortą nuspaudęs'}
+      </p>
+      <button type="button" onClick={nextPlayer} disabled={!hasRevealedCurrentPlayer} className="btn next">
+        {revealStep === players.length - 1 ? 'Pradėti diskusiją' : 'Kitas žaidėjas'}
+      </button>
     </main>
   )
 }

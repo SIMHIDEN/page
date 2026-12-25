@@ -6,7 +6,7 @@ This repository now deploys two pages under GitHub Pages:
 
 ## Features
 
-- Theme switcher: pixel cards or brat green/black
+- Theme switcher: pink paper-cut cards or brat green
 - Player setup with add/remove names
 - Impostor count selection (default: 1)
 - Optional setting to hide the impostor's hint
