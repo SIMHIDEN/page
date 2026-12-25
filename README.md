@@ -9,6 +9,7 @@ This repository now deploys two pages under GitHub Pages:
 - Theme switcher: original brown or brat green/black
 - Player setup with add/remove names
 - Impostor count selection (default: 1)
+- Optional setting to hide the impostor's hint
 - Fixed Lithuanian custom word database
 - Per-player reveal flow with progress
 - Hold-to-reveal privacy interaction (press and hold to show role/word)

@@ -37,6 +37,7 @@ function App() {
   const [hasRevealedCurrentPlayer, setHasRevealedCurrentPlayer] = useState(false)
   const [discussionStarter, setDiscussionStarter] = useState('')
   const [keepSameImpostor, setKeepSameImpostor] = useState(false)
+  const [hideHints, setHideHints] = useState(false)
   const [keepSameStarter, setKeepSameStarter] = useState(false)
   const [prevImpostorIndices, setPrevImpostorIndices] = useState<number[]>([])
   const [prevDiscussionStarter, setPrevDiscussionStarter] = useState('')
@@ -247,10 +248,20 @@ function App() {
               <div className="space-y-2">
                 <span className="block text-sm font-semibold">Aktyvi žodžių bazė</span>
                 <p className="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-soft)] px-4 py-3 text-sm">
-                  {wordCategories.lithuanian.label}: {wordCategories.lithuanian.words.length} žodžiai
+                  {wordCategories.lithuanian.label}: {wordCategories.lithuanian.words.length} žodžių
                 </p>
               </div>
             </section>
+
+            <label className="mt-5 flex cursor-pointer items-center gap-3">
+              <input
+                type="checkbox"
+                checked={hideHints}
+                onChange={(e) => setHideHints(e.target.checked)}
+                className="h-4 w-4 accent-[var(--color-primary)]"
+              />
+              <span className="text-sm font-medium">Slėpti užuominas impostoriui</span>
+            </label>
 
             {prevImpostorIndices.length > 0 && (
               <section className="mt-5 space-y-3 rounded-none border-2 border-dashed border-[var(--color-border)] bg-[var(--color-bg-soft)]">
@@ -406,7 +417,7 @@ function App() {
             </button>
           </div>
 
-          {hasRevealedCurrentPlayer && isImpostor && wordHints[selectedWord] && (
+          {isRevealVisible && isImpostor && !hideHints && wordHints[selectedWord] && (
             <div className="mt-4 hint-panel">
               <p className="title-bar" style={{color:'var(--color-danger)'}}>Uzuomina</p>
               <p className="px-4 py-2 text-lg text-[var(--color-danger)]">
