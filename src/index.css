@@ -1,5 +1,5 @@
-@import '@fontsource/sansita/latin-900.css';
-@import '@fontsource/sansita/latin-ext-900.css';
+@import '@fontsource/rowdies/latin-700.css';
+@import '@fontsource/rowdies/latin-ext-700.css';
 @import '@fontsource-variable/bricolage-grotesque/wght.css';
 
 @tailwind base;
@@ -14,7 +14,7 @@
   --soft: #b9a9d6;
   --line: #3a2a58;
   --pop: #ffd23f;
-  --display: 'Sansita', sans-serif;
+  --display: 'Rowdies', sans-serif;
 }
 
 :root[data-theme='brat'] {
@@ -145,8 +145,8 @@ p {
   margin-top: -14px;
   color: var(--paper);
   font-family: var(--display);
-  font-weight: 900;
-  font-size: min(16.4vw, 76px);
+  font-weight: 700;
+  font-size: min(15.2vw, 70px);
   line-height: 1;
   letter-spacing: -0.02em;
   transform: rotate(-4deg);
@@ -325,6 +325,160 @@ label.row {
   cursor: not-allowed;
 }
 
+/* Topics */
+.screen-title {
+  font-family: var(--display);
+  font-size: min(6.4vw, 29px);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.screen-title {
+  white-space: nowrap;
+}
+
+.topbar-gap {
+  width: 48px;
+}
+
+.topic-section h2 {
+  margin: 14px 4px 10px;
+  font-size: 20px;
+  font-weight: 750;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 146px;
+  box-sizing: border-box;
+  padding: 14px 16px;
+  overflow: hidden;
+  border-radius: 26px;
+  background: var(--fill);
+  color: var(--ink-on);
+  cursor: pointer;
+  transition: transform 0.12s ease-out;
+}
+
+.tile:active {
+  transform: scale(0.97);
+}
+
+.tile:has(input:checked) {
+  box-shadow: inset 0 0 0 5px var(--ink);
+}
+
+.tile:has(input:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.tile input {
+  position: absolute;
+  opacity: 0;
+}
+
+.tile-art {
+  position: absolute;
+  top: -14px;
+  right: -16px;
+  height: 128px;
+  transform: rotate(9deg);
+}
+
+.tile-check {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  box-sizing: border-box;
+  border: 3px solid currentColor;
+  border-radius: 50%;
+}
+
+.tile-check svg {
+  width: 20px;
+  fill: none;
+  stroke: var(--paper);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tile:has(input:checked) .tile-check {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+
+.tile-name {
+  position: relative;
+  font-family: var(--display);
+  font-size: min(5.8vw, 26px);
+  font-weight: 700;
+  line-height: 0.95;
+}
+
+.tile-count {
+  position: relative;
+  margin-top: 5px;
+  font-size: 16px;
+}
+
+.tile-back {
+  min-height: 116px;
+}
+
+.tile-back .tile-name {
+  font-size: min(8.4vw, 38px);
+}
+
+.tile-back .tile-art {
+  top: -50px;
+  right: -24px;
+  height: 230px;
+}
+
+.tile-back:has(input:checked) {
+  box-shadow: inset 0 0 0 5px var(--pop);
+}
+
+.tile-back:has(input:checked) .tile-check {
+  border-color: var(--pop);
+  background: var(--pop);
+}
+
+.tile-back .tile-check svg {
+  stroke: var(--ink);
+}
+
+.dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin: auto -16px calc(-1 * max(16px, env(safe-area-inset-bottom)));
+  padding: 28px 16px max(16px, env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, var(--page) 24px);
+}
+
+.btn small {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
 /* Reveal */
 .count {
   color: var(--soft);
@@ -334,7 +488,7 @@ label.row {
 
 .player-name {
   font-family: var(--display);
-  font-weight: 900;
+  font-weight: 700;
   font-size: min(13vw, 56px);
   line-height: 1;
   text-align: center;
@@ -407,7 +561,7 @@ label.row {
   left: 50%;
   width: 90%;
   font-family: var(--display);
-  font-weight: 900;
+  font-weight: 700;
   line-height: 0.92;
   text-align: center;
   transform: translate(-50%, -50%) rotate(-8deg);
@@ -476,7 +630,7 @@ label.row {
   margin-bottom: 16px;
   color: var(--paper);
   font-family: var(--display);
-  font-weight: 900;
+  font-weight: 700;
   font-size: min(21vw, 96px);
   line-height: 0.95;
   text-shadow: 0 5px 0 var(--ink);
@@ -507,7 +661,7 @@ label.row {
 
 .rules h2 {
   font-family: var(--display);
-  font-weight: 900;
+  font-weight: 700;
   font-size: 34px;
   line-height: 1;
 }
@@ -530,7 +684,7 @@ label.row {
   }
 
   .player-name {
-    font-size: 36px;
+    font-size: 32px;
   }
 
   .btn {

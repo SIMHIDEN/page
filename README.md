@@ -10,7 +10,8 @@ This repository now deploys two pages under GitHub Pages:
 - Player setup with add/remove names
 - Impostor count selection (default: 1)
 - Optional setting to hide the impostor's hint
-- Lithuanian words grouped by category in `src/words.ts`, each with a one-word hint
+- Topic picker: all words, or any mix of 14 topics (`src/words.ts`, each word with a one-word hint)
+- No repeated words until the chosen topics run out
 - Per-player reveal flow with progress
 - Hold-to-reveal privacy interaction (press and hold to show role/word)
 - No organizer master-word reveal button in player reveal view

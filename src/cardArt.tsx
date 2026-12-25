@@ -193,6 +193,123 @@ const bubble = (
   </>
 )
 
+const mug = (
+  <>
+    <path
+      d="M56 -40H84A34 34 0 0 1 118 -6V56A34 34 0 0 1 84 90H56"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="22"
+    />
+    <path d="M-92 -62H64V118A34 34 0 0 1 30 152H-58A34 34 0 0 1 -92 118Z" />
+    <circle cx="-70" cy="-82" r="36" />
+    <circle cx="-16" cy="-104" r="46" />
+    <circle cx="42" cy="-80" r="36" />
+    <path d="M-100 -78H72V-48H-100Z" />
+    <g fill={CUT}>
+      <path d="M-66 -20H-46V110H-66ZM-24 -20H-4V110H-24ZM18 -20H38V110H18Z" />
+      <circle cx="-24" cy="-104" r="10" />
+      <circle cx="20" cy="-88" r="7" />
+      <circle cx="-62" cy="-80" r="7" />
+    </g>
+  </>
+)
+
+const notes = (
+  <>
+    <path d="M-60 -126L96 -158V-104L-60 -72Z" />
+    <path d="M-60 -126H-38V104H-60ZM74 -150H96V72H74Z" />
+    <ellipse cx="-78" cy="106" rx="42" ry="32" transform="rotate(-18 -78 106)" />
+    <ellipse cx="56" cy="74" rx="42" ry="32" transform="rotate(-18 56 74)" />
+    <g fill={CUT}>
+      <circle cx="-80" cy="106" r="10" />
+      <circle cx="54" cy="74" r="10" />
+    </g>
+  </>
+)
+
+const television = (
+  <>
+    <path d="M0 -74L-52 -156M0 -74L52 -156" stroke="currentColor" strokeWidth="14" strokeLinecap="round" />
+    <circle cx="-54" cy="-158" r="14" />
+    <circle cx="54" cy="-158" r="14" />
+    <path d="M-60 100L-84 156M60 100L84 156" stroke="currentColor" strokeWidth="18" strokeLinecap="round" />
+    <rect x="-124" y="-84" width="248" height="200" rx="36" />
+    <rect x="-102" y="-62" width="204" height="142" rx="22" fill={CUT} />
+    <path d="M-28 -36L46 9L-28 54Z" strokeLinejoin="round" stroke="currentColor" strokeWidth="10" />
+    <circle cx="-14" cy="98" r="7" fill={CUT} />
+    <circle cx="14" cy="98" r="7" fill={CUT} />
+  </>
+)
+
+const parliament = (
+  <Folded
+    cuts={
+      <>
+        <circle cx="0" cy="-88" r="17" />
+        <path d="M34 -76L78 -60H34Z" />
+      </>
+    }
+  >
+    <path d="M-1 -146L126 -56V-34H-1Z" />
+    <path d="M-1 -26H112V-8H-1Z" />
+    <path d="M-1 0H16V96H-1ZM34 0H60V96H34ZM78 0H104V96H78Z" />
+    <path d="M-1 104H114V124H-1ZM-1 132H128V154H-1Z" />
+  </Folded>
+)
+
+const trophy = (
+  <Folded cuts={<path d="M0 -92L12 -62L44 -60L19 -40L28 -8L0 -26Z" />}>
+    <path
+      d="M76 -106H116C122 -48 98 -8 56 2"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="19"
+      strokeLinejoin="round"
+    />
+    <path d="M-1 -146H84C86 -38 58 36 -1 46Z" />
+    <path d="M-1 36H15V98H-1Z" />
+    <path d="M-1 88H46L56 116H-1ZM-1 124H78V156H-1Z" />
+  </Folded>
+)
+
+const car = (
+  <Folded
+    cuts={
+      <>
+        <path d="M-1 -78H56L76 -20H-1Z" />
+        <circle cx="86" cy="32" r="17" />
+        <path d="M-1 22H50V32H-1ZM-1 42H50V52H-1Z" />
+        <path d="M-1 76H38V94H-1Z" />
+      </>
+    }
+  >
+    <path d="M-1 -104H60A18 18 0 0 1 77 -92L102 -16C120 -10 126 2 126 20V100H-1Z" />
+    <path d="M106 -38H126A8 8 0 0 1 134 -30V-14H108Z" />
+    <path d="M70 92H116V126A12 12 0 0 1 104 138H82A12 12 0 0 1 70 126Z" />
+  </Folded>
+)
+
+const fox = (
+  <Folded
+    cuts={
+      <>
+        <path d="M84 -108L94 -52L52 -66Z" />
+        <path d="M22 -2C36 -24 60 -24 76 -12C64 10 40 14 22 -2Z" />
+        <path d="M14 58C44 54 72 40 98 14C94 62 54 110 12 122Z" />
+      </>
+    }
+    over={
+      <>
+        <circle cx="50" cy="-7" r="9" />
+        <path d="M-1 104H20C20 120 10 130 -1 132Z" />
+      </>
+    }
+  >
+    <path d="M-1 -64C14 -66 28 -70 42 -78L104 -152C118 -100 124 -40 120 0C116 62 60 124 -1 148Z" />
+  </Folded>
+)
+
 export type CardKind = WordCategoryKey | 'impostor' | 'back'
 
 type CardStyle = { art: ReactNode; fill: string; tone: string; ink: string; edge: string }
@@ -201,13 +318,19 @@ export const CARD_STYLE: Record<CardKind, CardStyle> = {
   back: { art: sun, fill: '#34205c', tone: '#ff5c98', ink: '#ffffff', edge: '#ff5c98' },
   impostor: { art: mask, fill: '#ff4438', tone: '#b30a2c', ink: '#ffffff', edge: '#ffd23f' },
   food: { art: bowl, fill: '#ffb3d4', tone: '#ff92c0', ink: '#6b0038', edge: '#fff4e4' },
+  drinks: { art: mug, fill: '#ffd65c', tone: '#f5b92e', ink: '#4d2600', edge: '#fff4e4' },
   places: { art: tower, fill: '#3ccb95', tone: '#24b27d', ink: '#003322', edge: '#ffe27a' },
-  culture: { art: sun, fill: '#ffbe3d', tone: '#f7a21b', ink: '#511a00', edge: '#ff5a3c' },
-  nature: { art: mushroom, fill: '#bfdd55', tone: '#a5c838', ink: '#203600', edge: '#fff4e4' },
+  culture: { art: person, fill: '#ffa53d', tone: '#f58a17', ink: '#4f1700', edge: '#fff4e4' },
+  music: { art: notes, fill: '#b79bff', tone: '#9d7bf5', ink: '#22005c', edge: '#ffd23f' },
+  tv: { art: television, fill: '#5fdcea', tone: '#38c3d4', ink: '#003540', edge: '#ff8fc0' },
+  sport: { art: trophy, fill: '#ff9468', tone: '#f77a49', ink: '#4a0d00', edge: '#c4f1ff' },
+  politics: { art: parliament, fill: '#d9c9a8', tone: '#c4b088', ink: '#3a2a08', edge: '#ff5a3c' },
   daily: { art: house, fill: '#6bb4ff', tone: '#4b9bf0', ink: '#001f4d', edge: '#ffe27a' },
-  things: { art: clock, fill: '#caa6ff', tone: '#b388f5', ink: '#2c0060', edge: '#c8ff5a' },
-  people: { art: person, fill: '#ff9468', tone: '#f77a49', ink: '#4a0d00', edge: '#c4f1ff' },
+  cars: { art: car, fill: '#b9c6dc', tone: '#9aabc8', ink: '#12203c', edge: '#ffd23f' },
+  things: { art: clock, fill: '#e0a6ff', tone: '#cc86f5', ink: '#3d0060', edge: '#c8ff5a' },
   slang: { art: bubble, fill: '#d9fb4b', tone: '#bfe32a', ink: '#252d00', edge: '#a866ff' },
+  animals: { art: fox, fill: '#ffc08a', tone: '#f7a05a', ink: '#4d1a00', edge: '#3ccb95' },
+  plants: { art: mushroom, fill: '#bfdd55', tone: '#a5c838', ink: '#203600', edge: '#fff4e4' },
 }
 
 /** Scalloped card outline: 20-unit bumps round a 300 x 460 sheet. */
@@ -226,7 +349,7 @@ let measureContext: CanvasRenderingContext2D | null = null
 export function wordScale(text: string): number {
   measureContext ??= document.createElement('canvas').getContext('2d')
   if (!measureContext) return 0.12
-  measureContext.font = "900 100px 'Sansita', sans-serif"
+  measureContext.font = "700 100px 'Rowdies', sans-serif"
   const parts = text.split(' ')
   const widest = Math.max(...parts.map((part) => measureContext!.measureText(part).width / 100), 0.1)
   return Math.min(parts.length > 2 ? 0.24 : 0.34, 0.8 / widest)

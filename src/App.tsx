@@ -1,21 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import Card from './Card'
+import Icon from './Icon'
+import TopicPicker from './TopicPicker'
 import { mask } from './cardArt'
-import { allWords, type WordEntry } from './words'
+import { wordCountLabel } from './plural'
+import { allWords, type WordCategoryKey, type WordEntry } from './words'
 
-type GamePhase = 'setup' | 'reveal' | 'done'
+type GamePhase = 'setup' | 'topics' | 'reveal' | 'done'
 type Theme = 'original' | 'brat'
 const HOLD_TO_REVEAL_MS = 550
 
 function pickRandomWord(words: WordEntry[]): WordEntry {
   return words[Math.floor(Math.random() * words.length)]
-}
-
-/** Lithuanian plural: 1 žodis, 2 žodžiai, 10 žodžių, 21 žodis */
-function wordCountLabel(n: number): string {
-  const tens = n % 100
-  if (n % 10 === 0 || (tens > 10 && tens < 20)) return `${n} žodžių`
-  return n % 10 === 1 ? `${n} žodis` : `${n} žodžiai`
 }
 
 function shuffleIndices(n: number): number[] {
@@ -29,14 +25,6 @@ function shuffleIndices(n: number): number[] {
 
 function pickRandomImpostorIndices(playerCount: number, impostorCount: number): number[] {
   return shuffleIndices(playerCount).slice(0, impostorCount)
-}
-
-function Icon({ d }: { d: string }) {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d={d} />
-    </svg>
-  )
 }
 
 function Mask() {
@@ -66,6 +54,9 @@ function App() {
   const [keepSameStarter, setKeepSameStarter] = useState(false)
   const [prevImpostorIndices, setPrevImpostorIndices] = useState<number[]>([])
   const [prevDiscussionStarter, setPrevDiscussionStarter] = useState('')
+  /** Chosen topics; empty means every topic */
+  const [topics, setTopics] = useState<WordCategoryKey[]>([])
+  const usedWordsRef = useRef(new Set<string>())
   const rulesRef = useRef<HTMLDialogElement>(null)
   const nameInputRef = useRef<HTMLInputElement>(null)
   const holdTimerRef = useRef<number | null>(null)
@@ -110,7 +101,15 @@ function App() {
 
   const startGame = () => {
     if (!canStart) return
-    const nextWord = pickRandomWord(allWords)
+    const deck = topics.length > 0 ? allWords.filter((entry) => topics.includes(entry.category)) : allWords
+    // No repeats until every word in the chosen topics has been played
+    let unplayed = deck.filter((entry) => !usedWordsRef.current.has(entry.word))
+    if (unplayed.length === 0) {
+      deck.forEach((entry) => usedWordsRef.current.delete(entry.word))
+      unplayed = deck
+    }
+    const nextWord = pickRandomWord(unplayed)
+    usedWordsRef.current.add(nextWord.word)
     const validPrevImpostors =
       prevImpostorIndices.length > 0 && prevImpostorIndices.every((i) => i < players.length)
     const nextImpostors =
@@ -305,8 +304,8 @@ function App() {
           </button>
         </div>
 
-        <button type="button" disabled={!canStart} onClick={startGame} className="btn start">
-          {canStart ? 'Dalinti kortas' : 'Reikia bent 3 žaidėjų'}
+        <button type="button" disabled={!canStart} onClick={() => setPhase('topics')} className="btn start">
+          {canStart ? 'Rinktis temą' : 'Reikia bent 3 žaidėjų'}
         </button>
 
         <dialog ref={rulesRef} className="rules" aria-labelledby="rulesTitle">
@@ -323,6 +322,17 @@ function App() {
           </button>
         </dialog>
       </main>
+    )
+  }
+
+  if (phase === 'topics') {
+    return (
+      <TopicPicker
+        selected={topics}
+        onChange={setTopics}
+        onBack={() => setPhase('setup')}
+        onStart={startGame}
+      />
     )
   }
 
