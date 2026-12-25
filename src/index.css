@@ -1,102 +1,421 @@
-@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+  font-family: 'Jersey LT';
+  src: url('./assets/jersey-latin.woff2') format('woff2');
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+2013-2026;
+}
+
+@font-face {
+  font-family: 'Jersey LT';
+  src: url('./assets/jersey-latin-ext.woff2') format('woff2');
+  font-display: swap;
+  unicode-range: U+0100-02BA;
+}
+
 :root {
-  --color-bg: #292216;
-  --color-bg-soft: #352819;
-  --color-surface: #3d2f1c;
-  --color-primary: #a88b5b;
-  --color-secondary: #8a7048;
-  --color-accent: #685638;
-  --color-text: #eed09e;
-  --color-muted: #8a7048;
-  --color-border: #685638;
-  --color-danger: #c47050;
-  --color-text-on-primary: #1a1409;
+  --bg: #090177;
+  --bg-image: url('./assets/swirl.png');
+  --panel: #4b29a9;
+  --panel-edge: #f7f1f3;
+  --well: #090177;
+  --text: #f7f1f3;
+  --muted: #cfc3f0;
+  --accent: #edaf0b;
+  --accent-shade: #9b4d21;
+  --on-accent: #090177;
+  --second: #015d8f;
+  --second-shade: #05004a;
+  --good: #21d5b1;
+  --bad: #e73f55;
+  --on-bright: #090177;
 }
 
 :root[data-theme='brat'] {
-  --color-bg: #040a05;
-  --color-bg-soft: #0b1410;
-  --color-surface: #14201a;
-  --color-primary: #73ff33;
-  --color-secondary: #47e91f;
-  --color-accent: #245d1d;
-  --color-text: #e8ffe0;
-  --color-muted: #a8c2a2;
-  --color-border: #47e91f;
-  --color-danger: #ff4499;
-  --color-text-on-primary: #061006;
+  --bg: #040a05;
+  --bg-image: none;
+  --panel: #14201a;
+  --panel-edge: #47e91f;
+  --well: #040a05;
+  --text: #e8ffe0;
+  --muted: #a8c2a2;
+  --accent: #73ff33;
+  --accent-shade: #245d1d;
+  --on-accent: #061006;
+  --second: #245d1d;
+  --second-shade: #0b1410;
+  --good: #73ff33;
+  --bad: #ff4499;
+  --on-bright: #061006;
 }
 
 body {
   margin: 0;
-  min-height: 100vh;
-  background-color: var(--color-bg);
-  color: var(--color-text);
-  font-family: 'VT323', monospace;
-  font-size: 1.2rem;
-  scrollbar-color: var(--color-text) var(--color-bg);
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Jersey LT', monospace;
+  font-size: 24px;
+  line-height: 1.1;
 }
 
-#root {
-  min-height: 100vh;
+/* Fixed layer instead of background-attachment, which mobile Safari ignores */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--bg-image) center / cover;
+  image-rendering: pixelated;
 }
 
-.reveal-hold-button {
+button,
+input {
+  font: inherit;
+  color: inherit;
+  border-radius: 0;
+}
+
+:focus-visible {
+  outline: 4px solid var(--good);
+  outline-offset: 6px;
+}
+
+.screen {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  max-width: 440px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 16px 20px 28px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.logo {
+  display: block;
+  width: 100%;
+  image-rendering: pixelated;
+}
+
+/* Pixel edge: four hard shadows leave the corners notched */
+.panel,
+.well,
+.tag,
+.btn {
+  --edge: var(--fill);
+  background: var(--fill);
+  box-shadow: 0 -4px 0 var(--edge), 0 4px 0 var(--edge), -4px 0 0 var(--edge), 4px 0 0 var(--edge);
+}
+
+.panel {
+  --fill: var(--panel);
+  --edge: var(--panel-edge);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px;
+}
+
+.well {
+  --fill: var(--well);
+  padding: 8px 12px 10px;
+}
+
+.tag {
+  --fill: var(--well);
+  padding: 4px 12px 6px;
+}
+
+.btn {
+  --fill: var(--accent);
+  --shade: var(--accent-shade);
+  display: block;
+  width: 100%;
+  min-height: 60px;
+  margin-bottom: 12px;
+  border: 0;
+  color: var(--on-accent);
+  font-size: 38px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 -4px 0 var(--edge), 0 4px 0 var(--edge), -4px 0 0 var(--edge), 4px 0 0 var(--edge),
+    0 12px 0 var(--shade);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(8px);
+  box-shadow: 0 -4px 0 var(--edge), 0 4px 0 var(--edge), -4px 0 0 var(--edge), 4px 0 0 var(--edge);
+}
+
+.btn:disabled {
+  --fill: var(--second);
+  --shade: var(--second-shade);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.theme-btn {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  background: var(--second);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.heading {
+  margin: 0;
+  font-size: 44px;
+  font-weight: 400;
+  line-height: 0.95;
+  text-align: center;
+}
+
+.label {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 26px;
+  line-height: 1;
+}
+
+.add-row {
+  display: flex;
+  gap: 4px;
+}
+
+.name-input {
+  flex: 1;
+  min-width: 0;
+  height: 52px;
+  padding: 0 12px;
+  border: 0;
+  background: var(--well);
+  font-size: 28px;
+}
+
+.name-input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.add-btn,
+.step-btn,
+.remove-btn {
+  border: 0;
+  color: var(--on-bright);
+  cursor: pointer;
+}
+
+.add-btn {
+  height: 52px;
+  padding: 0 16px;
+  background: var(--good);
+  font-size: 28px;
+}
+
+.players {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.player {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-left: 12px;
+  background: var(--well);
+  font-size: 30px;
+}
+
+.player span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.remove-btn {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  background: var(--bad);
+  font-size: 32px;
+  line-height: 1;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.step-btn {
+  width: 48px;
+  height: 44px;
+  padding: 0;
+  font-size: 40px;
+  line-height: 1;
+}
+
+.step-btn:disabled {
+  background: var(--second) !important;
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.number {
+  color: var(--accent);
+  font-size: 48px;
+  line-height: 1;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.check input {
+  appearance: none;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  border: 4px solid var(--panel-edge);
+  background: var(--well);
+  cursor: pointer;
+}
+
+.check input:checked {
+  background: var(--accent);
+  box-shadow: inset 0 0 0 4px var(--well);
+}
+
+.check:has(input:disabled) {
+  opacity: 0.55;
+}
+
+.note + .theme-btn {
+  align-self: center;
+}
+
+.note {
+  margin: 0;
+  color: var(--muted);
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* Reveal card: art is 3:4, the name plate sits in its blank lower part */
+.card {
+  --w: min(300px, 76vw, 42vh);
+  position: relative;
+  flex: none;
+  width: var(--w);
+  height: calc(var(--w) * 4 / 3);
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  background: center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  filter: drop-shadow(8px 10px 0 rgb(0 0 0 / 0.35));
+  cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
   touch-action: none;
+  transition: transform 0.12s steps(3);
 }
 
-/* Dashed border panel — key natural-grid element */
-.panel-neon {
-  border: 3px dashed var(--color-border) !important;
-  box-shadow: none;
+.card.is-held {
+  transform: translateY(-6px) rotate(-1.5deg);
 }
 
-/* Title bar — accent bg with pixel font, like .title in natural-grid */
-.title-bar {
-  background-color: var(--color-accent);
-  color: var(--color-text);
-  font-family: 'Press Start 2P', monospace;
-  font-size: 0.55rem;
-  line-height: 1.6;
-  padding: 6px 12px;
-  letter-spacing: 0.05em;
+.card.is-open {
+  transform: translateY(-6px);
 }
 
-.btn-neon-glow {
-  transition: background-color 0.15s, color 0.15s;
+.card-name {
+  position: absolute;
+  left: 8%;
+  right: 11%;
+  top: 76%;
+  height: 18%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #090177;
+  font-size: calc(var(--w) * var(--name-scale));
+  line-height: 0.85;
+  text-align: center;
 }
 
-.btn-neon-glow:hover:not(:disabled) {
-  filter: brightness(1.12);
+.message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 104px;
+  text-align: center;
+  text-wrap: balance;
 }
 
-/* Hold button states — dashed borders matching natural-grid style */
-.hold-idle-border {
-  border: 3px dashed var(--color-border);
+.message strong {
+  font-size: 34px;
+  font-weight: 400;
+  line-height: 0.95;
 }
 
-.hold-idle-border:hover {
-  border-color: var(--color-primary);
+.message .hint {
+  padding: 2px 14px 5px;
+  background: var(--bad);
+  color: var(--on-bright);
+  font-size: 28px;
 }
 
-.hold-active-glow {
-  border: 3px dashed var(--color-primary) !important;
+.starter {
+  display: block;
+  color: var(--accent);
+  font-size: 52px;
+  line-height: 1;
+  overflow-wrap: anywhere;
 }
 
-.impostor-reveal-glow {
-  border: 3px dashed var(--color-danger) !important;
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
 }
 
-/* Hint panel — dashed danger border */
-.hint-panel {
-  border: 3px dashed var(--color-danger);
-  background: rgba(196, 112, 80, 0.07);
+@media (max-height: 700px) {
+  .screen {
+    gap: 14px;
+    padding-top: 10px;
+  }
+
+  .card {
+    --w: min(300px, 76vw, 34vh);
+  }
+
+  .heading {
+    font-size: 36px;
+  }
 }

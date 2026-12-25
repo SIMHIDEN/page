@@ -6,15 +6,15 @@ This repository now deploys two pages under GitHub Pages:
 
 ## Features
 
-- Theme switcher: original brown or brat green/black
+- Theme switcher: pixel cards or brat green/black
 - Player setup with add/remove names
 - Impostor count selection (default: 1)
 - Optional setting to hide the impostor's hint
-- Fixed Lithuanian custom word database
+- Lithuanian words grouped by category in `src/words.ts`, each with a one-word hint
 - Per-player reveal flow with progress
 - Hold-to-reveal privacy interaction (press and hold to show role/word)
 - No organizer master-word reveal button in player reveal view
-- Secret word for regular players, `IMPOSTORIUS` for impostors
+- Secret word for regular players, an `Apsimetėlis` card for impostors
 - Randomly selected player starts the discussion after reveals
 
 ## Run locally

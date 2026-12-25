@@ -1,12 +1,37 @@
-import { useEffect, useRef, useState } from 'react'
-import { wordCategories, wordHints } from './words'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { allWords, type WordCategoryKey, type WordEntry } from './words'
+import logo from './assets/logo.png'
+import cardBack from './assets/cards/back.png'
+import cardImpostor from './assets/cards/impostor.png'
+import cardFood from './assets/cards/food.png'
+import cardPlaces from './assets/cards/places.png'
+import cardCulture from './assets/cards/culture.png'
+import cardNature from './assets/cards/nature.png'
+import cardOther from './assets/cards/other.png'
 
 type GamePhase = 'setup' | 'reveal' | 'done'
 type Theme = 'original' | 'brat'
 const HOLD_TO_REVEAL_MS = 550
 
-function pickRandomWord(words: string[]): string {
+const CARD_ART: Record<WordCategoryKey, string> = {
+  food: cardFood,
+  places: cardPlaces,
+  culture: cardCulture,
+  nature: cardNature,
+  daily: cardOther,
+  things: cardOther,
+  people: cardOther,
+}
+
+function pickRandomWord(words: WordEntry[]): WordEntry {
   return words[Math.floor(Math.random() * words.length)]
+}
+
+/** Name size as a share of card width, so the longest word fits on the name plate. */
+function nameScale(text: string): number {
+  const longest = Math.max(...text.split(' ').map((part) => part.length))
+  const maxByHeight = text.includes(' ') ? 0.125 : 0.17
+  return Math.min(maxByHeight, 1.85 / longest)
 }
 
 function shuffleIndices(n: number): number[] {
@@ -27,7 +52,7 @@ function App() {
   const [playerInput, setPlayerInput] = useState('')
   const [players, setPlayers] = useState<string[]>([])
   const [impostorCount, setImpostorCount] = useState(1)
-  const [selectedWord, setSelectedWord] = useState('')
+  const [selectedWord, setSelectedWord] = useState<WordEntry | null>(null)
   const [impostorIndices, setImpostorIndices] = useState<number[]>([])
   const [revealOrder, setRevealOrder] = useState<number[]>([])
   const [revealStep, setRevealStep] = useState(0)
@@ -61,6 +86,15 @@ function App() {
   }, [])
 
   useEffect(() => {
+    // Preload the cards so the first reveal doesn't flash empty
+    for (const src of [cardBack, cardImpostor, ...Object.values(CARD_ART)]) new Image().src = src
+  }, [])
+
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [phase])
+
+  useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme)
   }, [theme])
 
@@ -73,12 +107,12 @@ function App() {
 
   const removePlayer = (indexToRemove: number) => {
     setPlayers((prev) => prev.filter((_, index) => index !== indexToRemove))
+    setImpostorCount((prev) => Math.max(1, Math.min(prev, players.length - 2)))
   }
 
   const startGame = () => {
     if (!canStart) return
-    const words = wordCategories.lithuanian.words
-    const nextWord = pickRandomWord(words)
+    const nextWord = pickRandomWord(allWords)
     const validPrevImpostors =
       prevImpostorIndices.length > 0 && prevImpostorIndices.every((i) => i < players.length)
     const nextImpostors =
@@ -122,7 +156,7 @@ function App() {
     setPrevImpostorIndices(impostorIndices)
     setPrevDiscussionStarter(discussionStarter)
     setPhase('setup')
-    setSelectedWord('')
+    setSelectedWord(null)
     setImpostorIndices([])
     setRevealOrder([])
     setRevealStep(0)
@@ -152,159 +186,137 @@ function App() {
   }
 
   const isImpostor = impostorIndices.includes(currentPlayerIndex)
-  const panelClass =
-    'rounded-none bg-[var(--color-surface)] panel-neon'
-  const primaryButtonClass =
-    'w-full rounded-none bg-[var(--color-accent)] px-5 py-3.5 text-base font-bold text-[var(--color-text)] transition hover:bg-[var(--color-primary)] hover:text-[var(--color-text-on-primary)] disabled:cursor-not-allowed disabled:opacity-40 btn-neon-glow'
-  const inputClass =
-    'w-full rounded-none border-b-2 border-dashed border-[var(--color-border)] bg-[var(--color-bg-soft)] px-4 py-3 text-base text-[var(--color-text)] outline-none transition placeholder:text-[var(--color-muted)] focus:border-[var(--color-primary)]'
-  const secondaryButtonClass =
-    'rounded-none border border-dashed border-[var(--color-border)] bg-transparent px-3 py-1.5 text-xs text-[var(--color-text)] transition hover:bg-[var(--color-accent)]'
-  const toggleTheme = () => {
-    setTheme((prev) => (prev === 'original' ? 'brat' : 'original'))
-  }
-  const themeSwitchLabel = theme === 'original' ? 'Brat tema' : 'Originali tema'
+  const maxImpostors = Math.max(1, players.length - 1)
+  const themeButton = (
+    <button
+      type="button"
+      className="theme-btn"
+      onClick={() => setTheme((prev) => (prev === 'original' ? 'brat' : 'original'))}
+    >
+      {theme === 'original' ? 'Brat tema' : 'Kortų tema'}
+    </button>
+  )
 
   if (phase === 'setup') {
     return (
-      <main className="min-h-screen bg-[var(--color-bg)] text-[var(--color-text)]">
-        <div className="mx-auto w-full max-w-md px-4 py-5 sm:max-w-lg sm:py-8">
-          <div className={`${panelClass} p-5 sm:p-6`}>
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="title-bar">Imposter Party LT</p>
-                <h1 className="mt-3 text-3xl font-bold leading-tight" style={{fontFamily:"'Press Start 2P', monospace", fontSize:'1rem', lineHeight:'1.8'}}>Paruošk raundą</h1>
-              </div>
-              <button type="button" onClick={toggleTheme} className={secondaryButtonClass}>
-                {themeSwitchLabel}
+      <main className="screen">
+        <img className="logo" src={logo} alt="Apsimetėlis" width={1000} height={232} />
+
+        <div className="panel">
+          <h1 className="heading">Naujas žaidimas</h1>
+
+          <section>
+            <label htmlFor="playerName" className="label">
+              Pridėti žaidėją
+            </label>
+            <div className="add-row">
+              <input
+                id="playerName"
+                type="text"
+                autoComplete="off"
+                placeholder="Pvz. Mantas"
+                value={playerInput}
+                onChange={(event) => setPlayerInput(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') addPlayer()
+                }}
+                className="name-input"
+              />
+              <button type="button" onClick={addPlayer} className="add-btn">
+                Pridėti
               </button>
             </div>
+          </section>
 
-            <section className="mt-6 space-y-3">
-              <label htmlFor="playerName" className="block text-sm font-semibold">
-                Pridėti žaidėją
-              </label>
-              <div className="flex gap-2">
-                <input
-                  id="playerName"
-                  type="text"
-                  placeholder="Pvz. Mantas"
-                  value={playerInput}
-                  onChange={(event) => setPlayerInput(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter') addPlayer()
-                  }}
-                  className={inputClass}
-                />
-                <button
-                  type="button"
-                  onClick={addPlayer}
-                  className="rounded-xl border-2 border-[var(--color-primary)] bg-transparent px-4 py-3 text-sm font-semibold text-[var(--color-primary)] transition duration-200 hover:bg-[var(--color-accent)]/45"
-                >
-                  Pridėti
-                </button>
-              </div>
-            </section>
-
-            <section className="mt-5">
-              <h2 className="text-sm font-semibold">Žaidėjai ({players.length})</h2>
-              <div className="mt-2 space-y-2">
-                {players.length === 0 ? (
-                  <p className="rounded-xl border border-dashed border-[var(--color-border)] px-4 py-3 text-sm text-[var(--color-muted)]">
-                    Kol kas tuščia — reikia bent 3 žaidėjų.
-                  </p>
-                ) : (
-                  players.map((player, index) => (
-                    <div
-                      key={`${player}-${index}`}
-                      className="flex items-center justify-between rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-soft)] px-4 py-3"
+          {players.length > 0 && (
+            <section>
+              <h2 className="label">Žaidėjai: {players.length}</h2>
+              <ul className="players">
+                {players.map((player, index) => (
+                  <li key={`${player}-${index}`} className="player">
+                    <span>{player}</span>
+                    <button
+                      type="button"
+                      onClick={() => removePlayer(index)}
+                      className="remove-btn"
+                      aria-label={`Šalinti: ${player}`}
                     >
-                      <span className="font-medium">{player}</span>
-                        <button
-                          type="button"
-                          onClick={() => removePlayer(index)}
-                          className="text-sm font-semibold text-[var(--color-danger)] transition duration-200 hover:brightness-90"
-                        >
-                          Šalinti
-                        </button>
-                    </div>
-                  ))
-                )}
-              </div>
+                      ×
+                    </button>
+                  </li>
+                ))}
+              </ul>
             </section>
+          )}
 
-            <section className="mt-6 grid gap-4 sm:grid-cols-2">
-              <label className="space-y-2">
-                <span className="block text-sm font-semibold">Impostorių kiekis</span>
-                <input
-                  type="number"
-                  min={1}
-                  max={Math.max(1, players.length - 1)}
-                  value={impostorCount}
-                  onChange={(event) => setImpostorCount(Number(event.target.value))}
-                  className={inputClass}
-                />
-              </label>
-              <div className="space-y-2">
-                <span className="block text-sm font-semibold">Aktyvi žodžių bazė</span>
-                <p className="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-soft)] px-4 py-3 text-sm">
-                  {wordCategories.lithuanian.label}: {wordCategories.lithuanian.words.length} žodžių
-                </p>
-              </div>
-            </section>
+          <section className="well">
+            <h2 className="label" style={{ textAlign: 'center' }}>
+              Apsimetėliai
+            </h2>
+            <div className="stepper">
+              <button
+                type="button"
+                aria-label="Mažiau apsimetėlių"
+                className="step-btn"
+                style={{ background: 'var(--bad)' }}
+                disabled={impostorCount <= 1}
+                onClick={() => setImpostorCount((prev) => prev - 1)}
+              >
+                -
+              </button>
+              <span className="number" aria-live="polite">
+                {impostorCount}
+              </span>
+              <button
+                type="button"
+                aria-label="Daugiau apsimetėlių"
+                className="step-btn"
+                style={{ background: 'var(--good)' }}
+                disabled={impostorCount >= maxImpostors}
+                onClick={() => setImpostorCount((prev) => prev + 1)}
+              >
+                +
+              </button>
+            </div>
+          </section>
 
-            <label className="mt-5 flex cursor-pointer items-center gap-3">
-              <input
-                type="checkbox"
-                checked={hideHints}
-                onChange={(e) => setHideHints(e.target.checked)}
-                className="h-4 w-4 accent-[var(--color-primary)]"
-              />
-              <span className="text-sm font-medium">Slėpti užuominas impostoriui</span>
+          <section>
+            <label className="check">
+              <input type="checkbox" checked={hideHints} onChange={(e) => setHideHints(e.target.checked)} />
+              <span>Slėpti užuominas apsimetėliui</span>
             </label>
-
             {prevImpostorIndices.length > 0 && (
-              <section className="mt-5 space-y-3 rounded-none border-2 border-dashed border-[var(--color-border)] bg-[var(--color-bg-soft)]">
-                <p className="title-bar">Kartoti is paskutinio raundo</p>
-                <div className="space-y-3 px-4 pb-3 pt-1">
-                <label className="flex cursor-pointer items-center gap-3">
+              <>
+                <label className="check">
                   <input
                     type="checkbox"
                     checked={keepSameImpostor}
                     onChange={(e) => setKeepSameImpostor(e.target.checked)}
-                    className="h-4 w-4 accent-[var(--color-primary)]"
                   />
-                  <span className="text-sm font-medium">Tas pats impostorius</span>
+                  <span>Tas pats apsimetėlis</span>
                 </label>
-                <label className="flex cursor-pointer items-center gap-3">
+                <label className="check">
                   <input
                     type="checkbox"
                     checked={keepSameStarter}
                     onChange={(e) => setKeepSameStarter(e.target.checked)}
                     disabled={!prevDiscussionStarter}
-                    className="h-4 w-4 accent-[var(--color-primary)] disabled:opacity-40"
                   />
-                  <span className={`text-sm font-medium ${!prevDiscussionStarter ? 'opacity-40' : ''}`}>
-                    Tas pats pradedantysis
-                    {prevDiscussionStarter && (
-                      <span className="ml-1 text-xs text-[var(--color-muted)]">({prevDiscussionStarter})</span>
-                    )}
+                  <span>
+                    Tas pats pradeda{prevDiscussionStarter && ` (${prevDiscussionStarter})`}
                   </span>
                 </label>
-                </div>
-              </section>
+              </>
             )}
+          </section>
 
-            <button type="button" disabled={!canStart} onClick={startGame} className={`mt-7 ${primaryButtonClass}`}>
-              Startuoti žaidimą
-            </button>
-
-            {!canStart && (
-              <p className="mt-2 text-center text-sm text-[var(--color-muted)]">
-                Reikia bent 3 žaidėjų, o impostorių turi būti mažiau nei žaidėjų.
-              </p>
-            )}
-          </div>
+          <button type="button" disabled={!canStart} onClick={startGame} className="btn">
+            DALINTI
+          </button>
+          <p className="note">
+            {canStart ? `Kaladėje ${allWords.length} žodžių` : 'Reikia bent 3 žaidėjų'}
+          </p>
+          {themeButton}
         </div>
       </main>
     )
@@ -312,127 +324,99 @@ function App() {
 
   if (phase === 'done') {
     return (
-      <main className="min-h-screen bg-[var(--color-bg)] text-[var(--color-text)]">
-        <div className="mx-auto flex w-full max-w-md items-center px-4 py-8 sm:max-w-lg">
-          <div className={`${panelClass} w-full p-5 text-center sm:p-7`}>
-            <div className="flex items-start justify-between gap-3 text-left">
-              <p className="title-bar">Raundas baigtas</p>
-              <button type="button" onClick={toggleTheme} className={secondaryButtonClass}>
-                {themeSwitchLabel}
-              </button>
-            </div>
-            <h1 className="mt-2 text-3xl font-bold leading-tight">Diskusijos metas</h1>
-            <p className="mt-3 text-sm text-[var(--color-muted)] sm:text-base">
-              Dabar aptarkite užuominas ir bandykite atspėti impostorių.
-            </p>
-            <p className="mt-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-soft)] px-4 py-3 text-base font-semibold sm:text-lg">
-              Pirmas kalba: <span className="text-[var(--color-primary)]">{discussionStarter || 'Atsitiktinis žaidėjas'}</span>
-            </p>
-            <button type="button" onClick={resetGame} className={`mt-6 ${primaryButtonClass}`}>
-              Naujas raundas
-            </button>
+      <main className="screen" style={{ justifyContent: 'center' }}>
+        <img className="logo" src={logo} alt="Apsimetėlis" width={1000} height={232} />
+        <div className="panel">
+          <h1 className="heading">Diskusijos metas</h1>
+          <p className="note">Sakykite užuominas ir išsiaiškinkite, kas apsimeta.</p>
+          <div className="well" style={{ textAlign: 'center' }}>
+            Pirmas kalba
+            <strong className="starter" style={{ fontWeight: 400 }}>
+              {discussionStarter}
+            </strong>
           </div>
+          <button type="button" onClick={resetGame} className="btn">
+            NAUJAS RAUNDAS
+          </button>
         </div>
       </main>
     )
   }
 
+  const cardName = isImpostor ? 'Apsimetėlis' : (selectedWord?.word ?? '')
+  const cardFront = isImpostor || !selectedWord ? cardImpostor : CARD_ART[selectedWord.category]
+
   return (
-    <main className="min-h-screen bg-[var(--color-bg)] text-[var(--color-text)]">
-      <div className="mx-auto w-full max-w-md px-4 py-5 sm:max-w-lg sm:py-8">
-        <div className={`${panelClass} p-5 sm:p-6`}>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="title-bar">
-              Zaidejas {revealStep + 1} is {players.length}
-            </p>
-            <button type="button" onClick={toggleTheme} className={secondaryButtonClass}>
-              {themeSwitchLabel}
-            </button>
-          </div>
-
-          <h1 className="mt-6 text-center text-3xl font-bold leading-tight">{currentPlayer}</h1>
-
-          <div className="mt-5 text-center">
-            <button
-              type="button"
-              onPointerDown={(event) => {
-                event.preventDefault()
-                startRevealHold()
-              }}
-              onMouseDown={(event) => {
-                event.preventDefault()
-              }}
-              onPointerUp={cancelRevealHold}
-              onPointerLeave={cancelRevealHold}
-              onPointerCancel={cancelRevealHold}
-              draggable={false}
-              onKeyDown={(event) => {
-                if ((event.key === 'Enter' || event.key === ' ') && !isHoldingReveal) {
-                  event.preventDefault()
-                  startRevealHold()
-                }
-              }}
-              onKeyUp={(event) => {
-                if (event.key === 'Enter' || event.key === ' ') {
-                  event.preventDefault()
-                  cancelRevealHold()
-                }
-              }}
-              className={`reveal-hold-button mx-auto flex aspect-square w-full max-w-[22rem] flex-col items-center justify-center rounded-none px-5 text-center transition duration-300 ${
-                isRevealVisible && isImpostor
-                  ? 'bg-[var(--color-danger)]/10 impostor-reveal-glow'
-                  : isHoldingReveal
-                  ? 'bg-[var(--color-primary)]/10 hold-active-glow'
-                  : 'bg-[var(--color-bg-soft)] hold-idle-border'
-              }`}
-            >
-              {isRevealVisible ? (
-                isImpostor ? (
-                  <>
-                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-danger)]">
-                      IMPOSTOR
-                    </p>
-                    <p className="mt-3 text-4xl font-black leading-none text-[var(--color-danger)] sm:text-5xl">
-                      IMPOSTORIUS
-                    </p>
-                  </>
-                ) : (
-                  <>
-                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-primary)] opacity-80">
-                      Slaptas žodis
-                    </p>
-                    <p className="mt-3 break-words text-4xl font-black leading-tight text-[var(--color-primary)] sm:text-5xl">{selectedWord}</p>
-                  </>
-                )
-              ) : (
-                <>
-                  <p className="text-base font-semibold text-[var(--color-primary)] sm:text-lg">
-                    {isHoldingReveal ? 'Laikyk...' : 'Laikyk nuspaudęs'}
-                  </p>
-                  <p className="mt-3 text-xs text-[var(--color-muted)]">
-                    {isHoldingReveal ? 'atskleidžiama...' : 'kad atskleistum'}
-                  </p>
-                </>
-              )}
-            </button>
-          </div>
-
-          {isRevealVisible && isImpostor && !hideHints && wordHints[selectedWord] && (
-            <div className="mt-4 hint-panel">
-              <p className="title-bar" style={{color:'var(--color-danger)'}}>Uzuomina</p>
-              <p className="px-4 py-2 text-lg text-[var(--color-danger)]">
-                {wordHints[selectedWord]}
-              </p>
-            </div>
-          )}
-
-          {hasRevealedCurrentPlayer && (
-            <button type="button" onClick={nextPlayer} className={`mt-4 ${primaryButtonClass}`}>
-              {currentPlayerIndex === players.length - 1 ? 'Baigti reveal' : 'Kitas žaidėjas'}
-            </button>
-          )}
-        </div>
+    <main className="screen">
+      <div className="topbar">
+        <p className="tag" style={{ margin: 0 }}>
+          Žaidėjas {revealStep + 1} iš {players.length}
+        </p>
+        {themeButton}
       </div>
+
+      <h1 className="heading" style={{ overflowWrap: 'anywhere' }}>
+        {currentPlayer}
+      </h1>
+
+      <button
+        type="button"
+        aria-label={isRevealVisible ? cardName : 'Laikyk nuspaudęs, kad pamatytum kortą'}
+        className={`card reveal-hold-button ${isRevealVisible ? 'is-open' : isHoldingReveal ? 'is-held' : ''}`}
+        style={{ backgroundImage: `url("${isRevealVisible ? cardFront : cardBack}")` }}
+        onPointerDown={(event) => {
+          event.preventDefault()
+          startRevealHold()
+        }}
+        onMouseDown={(event) => event.preventDefault()}
+        onContextMenu={(event) => event.preventDefault()}
+        onPointerUp={cancelRevealHold}
+        onPointerLeave={cancelRevealHold}
+        onPointerCancel={cancelRevealHold}
+        onBlur={cancelRevealHold}
+        draggable={false}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault()
+            startRevealHold()
+          }
+        }}
+        onKeyUp={(event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault()
+            cancelRevealHold()
+          }
+        }}
+      >
+        {isRevealVisible && (
+          <span className="card-name" style={{ '--name-scale': nameScale(cardName) } as CSSProperties}>
+            {cardName}
+          </span>
+        )}
+      </button>
+
+      <div className="panel message" style={{ padding: 12 }}>
+        {!isRevealVisible ? (
+          <>
+            <strong>{isHoldingReveal ? 'Verčiama...' : 'Laikyk kortą nuspaudęs'}</strong>
+            <span>{hasRevealedCurrentPlayer ? 'arba perduok telefoną kitam' : 'kad niekas kitas nematytų'}</span>
+          </>
+        ) : isImpostor ? (
+          <>
+            <span>Tu nežinai žodžio. Apsimesk, kad žinai!</span>
+            {!hideHints && selectedWord && <span className="hint hint-panel">Užuomina: {selectedWord.hint}</span>}
+          </>
+        ) : (
+          <>
+            <strong>{cardName}</strong>
+            <span>Duok užuominą, bet neišduok žodžio.</span>
+          </>
+        )}
+      </div>
+
+      <button type="button" onClick={nextPlayer} disabled={!hasRevealedCurrentPlayer} className="btn">
+        {revealStep === players.length - 1 ? 'BAIGTI' : 'KITAS ŽAIDĖJAS'}
+      </button>
     </main>
   )
 }
